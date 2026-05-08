@@ -1,0 +1,67 @@
+{
+  "project": "arch-classifier",
+  "task": "Architectural style classification (25 classes)",
+  "embedding_model": {
+    "name": "openai/clip-vit-base-patch32",
+    "library": "transformers",
+    "embedding_dim": 512,
+    "normalized": true
+  },
+  "classifiers": {
+    "linearsvc": {
+      "file": "models/linearsvc.joblib",
+      "type": "sklearn.svm.LinearSVC",
+      "hyperparameters": {
+        "class_weight": "balanced",
+        "max_iter": 2000
+      },
+      "val_accuracy": 0.7525,
+      "val_macro_f1": 0.7480
+    },
+    "mlp": {
+      "file": "models/mlp_best.pt",
+      "type": "torch.nn.Sequential",
+      "architecture": "512 → Linear → ReLU → Dropout(0.3) → 256 → Linear → 25",
+      "hyperparameters": {
+        "hidden_dim": 256,
+        "dropout": 0.3,
+        "optimizer": "Adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "max_epochs": 30,
+        "early_stopping_patience": 5,
+        "early_stopping_monitor": "val_loss",
+        "loss": "CrossEntropyLoss",
+        "class_weight": "inverse frequency"
+      },
+      "val_accuracy": 0.7412,
+      "val_macro_f1": 0.7408
+    },
+    "logreg": {
+      "file": "models/logreg.joblib",
+      "type": "sklearn.linear_model.LogisticRegression",
+      "hyperparameters": {
+        "max_iter": 1000,
+        "class_weight": "balanced"
+      },
+      "val_accuracy": 0.7277,
+      "val_macro_f1": 0.7285
+    }
+  },
+  "best_model": "linearsvc",
+  "selection_criterion": "val macro-F1",
+  "training_date": "2026-05-08",
+  "random_seed": 42,
+  "splits": {
+    "source": "splits.csv",
+    "ratio": "70/15/15",
+    "stratified": true,
+    "leakage_remediation": "pending — see dataset_card.md"
+  },
+  "dataset": {
+    "name": "arcDataset (curated)",
+    "num_classes": 25,
+    "version": "v1-sample-curated"
+  },
+  "notes": "Test-set evaluation pending."
+}

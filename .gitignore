@@ -1,0 +1,15 @@
+data/
+embeddings/
+_rejected/
+*.npz
+*.pkl
+*.joblib
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+models/*.joblib
+models/*.pt
+models/*.pth
+!models/model_metadata.json
+!models/.gitkeep
