@@ -1,0 +1,65 @@
+======================================================================
+CURATION REPORT
+======================================================================
+  Total before curation :  10113
+  Total after curation  :   9483
+  Total rejected        :    630  (6.2%)
+
+──────────────────────────────────────────────────────────────────────
+CLASS                                 BEFORE   AFTER  REMOVED    RATE
+──────────────────────────────────────────────────────────────────────
+Ancient Egyptian architecture            406     349       57   14.0%  ██
+Deconstructivism                         335     290       45   13.4%  ██
+Russian Revival architecture             352     318       34    9.7%  █
+Georgian architecture                    381     348       33    8.7%  █
+Novelty architecture                     382     350       32    8.4%  █
+Achaemenid architecture                  392     362       30    7.7%  █
+American craftsman style                 364     337       27    7.4%  █
+Palladian architecture                   343     318       25    7.3%  █
+Gothic architecture                      331     307       24    7.3%  █
+International style                      417     387       30    7.2%  █
+Colonial architecture                    480     446       34    7.1%  █
+Bauhaus architecture                     315     294       21    6.7%  █
+Chicago school architecture              278     260       18    6.5%  █
+Tudor Revival architecture               455     427       28    6.2%  █
+Byzantine architecture                   313     295       18    5.8%  █
+Baroque architecture                     456     431       25    5.5%  █
+Beaux-Arts architecture                  424     401       23    5.4%  █
+Romanesque architecture                  301     285       16    5.3%  █
+Postmodern architecture                  322     308       14    4.3%  
+Edwardian architecture                   280     268       12    4.3%  
+American Foursquare architecture         362     348       14    3.9%  
+Greek Revival architecture               523     503       20    3.8%  
+Art Nouveau architecture                 615     595       20    3.3%  
+Art Deco architecture                    566     548       18    3.2%  
+Queen Anne architecture                  720     708       12    1.7%  
+
+──────────────────────────────────────────────────────────────────────
+REJECTION REASONS
+──────────────────────────────────────────────────────────────────────
+  duplicate                      334   53.0%  ██████████████████████████
+  low_res                        296   47.0%  ███████████████████████
+
+  Additional manual sample checking was conducted. 10 randomly 
+  selected images per class were manually checked according
+  to the criteria outlined in curation_policy.md, but no further 
+  images were removed after the automatic filtering.
+
+──────────────────────────────────────────────────────────────────────
+NOTES — classes with highest rejection rates
+──────────────────────────────────────────────────────────────────────
+
+  Ancient Egyptian architecture
+    57/406 removed — duplicate (47), low_res (10)
+
+  Deconstructivism
+    45/335 removed — duplicate (28), low_res (17)
+
+  Russian Revival architecture
+    34/352 removed — duplicate (20), low_res (14)
+
+  Georgian architecture
+    33/381 removed — low_res (24), duplicate (9)
+
+  Novelty architecture
+    32/382 removed — duplicate (19), low_res (13)

@@ -5,3 +5,6 @@ pandas
 scikit-learn
 streamlit
 imagehash
+umap-learn
+matplotlib
+seaborn

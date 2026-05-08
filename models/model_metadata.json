@@ -59,7 +59,7 @@
     "leakage_remediation": "pending — see dataset_card.md"
   },
   "dataset": {
-    "name": "arcDataset (curated)",
+    "name": "Architectural Styles Dataset (curated)",
     "num_classes": 25,
     "version": "v1-sample-curated"
   },
