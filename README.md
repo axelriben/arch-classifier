@@ -1,43 +1,30 @@
-# arch-classifier
+# Architectural Style Classifier
 
-Architectural style image classifier built on frozen [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32) embeddings.
+A 26-class classifier for architectural styles (Gothic, Brutalism,
+Bauhaus, etc.), built on frozen CLIP ViT-B/32 image embeddings with
+a LinearSVC classification head. Includes a custom Brutalism class
+scraped from Wikimedia Commons.
 
-Classifies exterior building photographs into **26 architectural styles** (Achaemenid, American Craftsman, American Foursquare, Ancient Egyptian, Art Deco, Art Nouveau, Baroque, Bauhaus, Beaux-Arts, Brutalism, Byzantine, Chicago school, Colonial, Deconstructivism, Edwardian, Georgian, Gothic, Greek Revival, International style, Novelty, Palladian, Postmodern, Queen Anne, Romanesque, Russian Revival, Tudor Revival).
+## Links
 
-The best model (LinearSVC) reaches **76.2 % top-1 accuracy** and **92.6 % top-3 accuracy** on the held-out test set.
-
----
-
-## Dataset
-
-The dataset is a curated and extended version of [dumitrux's Architectural Styles Dataset](https://www.kaggle.com/datasets/dumitrux/architectural-styles-dataset) (Kaggle, CC0), with a 26th Brutalism class added from manually curated Wikimedia Commons images.
-
-| | Images |
-|---|---|
-| Original (25 classes, before filtering) | 10,113 |
-| After automated curation | 9,483 |
-| + Brutalism class (Wikimedia Commons) | +284 |
-| **Total** | **9,767** |
-
-Splits: stratified 70 / 15 / 15 train / val / test, seed 42.
-
-See [`dataset_card.md`](dataset_card.md) for full curation methodology and licence details.
+- **📝 [Project report](./Report_arch-classifier.pdf)**
+- **🎮 [Live demo (Hugging Face Space)](https://huggingface.co/spaces/axel-riben/architectural-style-classifier)**
+- **🤖 [Trained model](https://huggingface.co/axel-riben/clip-arch-classifier)**
+- **📊 [Custom dataset](https://huggingface.co/datasets/axel-riben/arcdataset-brutalism-extension)**
 
 ---
 
-## Results
+## Overview
 
-| Model | Val acc | Val macro-F1 | Test acc | Test macro-F1 |
-|---|---|---|---|---|
-| **LinearSVC** ✓ | 0.7507 | 0.7471 | **0.7616** | **0.7577** |
-| MLP (2-layer) | 0.7486 | 0.7481 | — | — |
-| Logistic Regression | 0.7260 | 0.7269 | — | — |
+Images are embedded with frozen CLIP ViT-B/32 (512-dim, L2-normalised) and classified with a LinearSVC trained on those embeddings. Three classifiers were compared (LinearSVC, logistic regression, MLP); LinearSVC was selected on validation macro-F1. A Platt calibrator is fitted on top of the SVC for the demo interface.
 
-Full per-class breakdown: [`results/evaluation_summary.md`](results/evaluation_summary.md)
+The base dataset is [dumitrux's Architectural Styles Dataset](https://www.kaggle.com/datasets/dumitrux/architectural-styles-dataset) (25 classes, CC0), curated down from 10,113 to 9,483 images by removing duplicates and low-resolution files. A 26th class, Brutalism, was added from 284 manually curated Wikimedia Commons photographs (950 downloaded, 70.1% rejected). Total: 9,767 images, split 70/15/15 train/val/test.
 
 ---
 
-## Quickstart
+## Setup and Reproduction
+
+**Prerequisites:** Python 3.10+, ~4 GB disk space for the dataset, ~2 GB RAM.
 
 ```bash
 git clone https://github.com/axelriben/arch-classifier.git
@@ -46,122 +33,84 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-You will need to supply the dataset yourself (see [`dataset_card.md`](dataset_card.md) for sources). Place images under `data/arcdataset_curated/<ClassName>/`.
+Download the dataset from the sources in [`dataset_card.md`](dataset_card.md) and place images under `data/arcdataset_curated/<ClassName>/`. Then run the pipeline in order:
+
+1. **Filter and split**
+   ```bash
+   python3 auto_filter.py    # removes corrupt, low-res, duplicate images
+   python3 make_splits.py    # 70/15/15 stratified split, seed 42
+   ```
+
+2. **Embed**
+   ```bash
+   python3 embed.py          # → embeddings/clip_vitb32.npz  (~10 min on CPU)
+   ```
+
+3. **Train**
+   ```bash
+   python3 src/train.py      # → models/linearsvc.joblib, mlp_best.pt, logreg.joblib
+   python3 calibrate.py      # → models/platt_calibrator.joblib
+   ```
+
+4. **Evaluate**
+   ```bash
+   python3 src/evaluate.py   # → results/test_metrics.json, figures/confusion_matrix.png
+   python3 src/error_gallery.py
+   python3 check_leakage.py
+   ```
+
+5. **Run the demo locally**
+   ```bash
+   pip install gradio
+   LOCAL_MODEL_DIR=models python3 app.py   # → http://127.0.0.1:7860
+   ```
 
 ---
 
-## Pipeline
-
-All scripts are run from the `arch-classifier/` root.
-
-### 1. Curate the dataset
-
-```bash
-# Automated filters (corrupt, low-res, perceptual-hash duplicates)
-python3 auto_filter.py
-
-# Assign 70/15/15 splits
-python3 make_splits.py
-```
-
-### 2. Generate CLIP embeddings
-
-```bash
-python3 embed.py
-# → embeddings/clip_vitb32.npz
-```
-
-Requires ~2 GB RAM on CPU; ~10 min for the full dataset. Uses `openai/clip-vit-base-patch32` via HuggingFace `transformers`.
-
-### 3. Train classifiers
-
-```bash
-python3 src/train.py
-# → models/linearsvc.joblib  (best)
-# → models/mlp_best.pt
-# → models/logreg.joblib
-# → models/label_encoder.joblib
-```
-
-### 4. Evaluate
-
-```bash
-python3 src/evaluate.py
-# → results/test_metrics.json
-# → results/classification_report.txt
-# → figures/confusion_matrix.png
-```
-
-### 5. Error analysis
-
-```bash
-# Nearest-neighbour leakage check
-python3 check_leakage.py
-# → figures/leakage_check.png
-
-# Top confused class-pair grids
-python3 src/error_gallery.py
-# → figures/error_gallery/
-```
-
-### Brutalism data collection (optional)
-
-```bash
-# Scrape Wikimedia Commons metadata
-python3 dataset_curation/scrape_brutalism.py
-# → dataset_curation/manifests/brutalism_raw.jsonl
-
-# Download images
-python3 dataset_curation/download_brutalism.py
-# → data/wikimedia_brutalism_raw/
-
-# Manual curation UI
-streamlit run dataset_curation/curate_brutalism.py
-```
-
----
-
-## Repository layout
+## Project Structure
 
 ```
 arch-classifier/
-├── data/                          # not tracked by git
-│   └── arcdataset_curated/        # 26 class folders + _rejected/
-├── embeddings/                    # not tracked by git
-├── models/
-│   └── model_metadata.json        # hyperparameters and val metrics
-├── results/
-│   ├── evaluation_summary.md
-│   ├── classification_report.txt
-│   └── test_metrics.json
-├── figures/
-│   ├── confusion_matrix.png
-│   ├── leakage_check.png
-│   └── error_gallery/
-├── notebooks/
-│   └── 01_embedding_sanity_check.ipynb
-├── src/
-│   ├── train.py
-│   ├── evaluate.py
-│   └── error_gallery.py
-├── dataset_curation/
-│   ├── scrape_brutalism.py
-│   ├── download_brutalism.py
-│   ├── curate_brutalism.py
-│   └── manifests/
-├── auto_filter.py
-├── make_splits.py
-├── embed.py
-├── check_leakage.py
-├── splits.csv
-├── dataset_card.md
-├── curation_policy.md
-└── requirements.txt
+├── src/                    # train.py, evaluate.py, error_gallery.py
+├── dataset_curation/       # scrape, download, and curate the Brutalism class
+│   └── manifests/          # JSONL records of scraped/downloaded images
+├── scripts/
+│   └── explain_prediction.py   # nearest-neighbour explanation for a query image
+├── notebooks/              # UMAP embedding sanity check
+├── models/                 # model_metadata.json (weights excluded from git)
+├── results/                # test_metrics.json, classification_report.txt, evaluation_summary.md
+├── figures/                # confusion matrix, leakage check, error gallery
+├── examples/               # sample images for the Gradio demo
+├── data/                   # not tracked by git
+├── embeddings/             # not tracked by git
+├── app.py                  # Gradio demo
+├── calibrate.py            # Platt calibration
+├── embed.py                # CLIP feature extraction
+├── auto_filter.py          # automated dataset curation
+├── make_splits.py          # train/val/test split
+├── dataset_card.md         # full dataset documentation
+├── model_card.md           # full model documentation
+└── curation_policy.md      # manual curation guidelines
 ```
+
+---
+
+## Results
+
+LinearSVC on frozen CLIP ViT-B/32 embeddings, tested on 1,489 held-out images:
+
+| Metric | Value |
+|---|---|
+| Top-1 accuracy | 76.2 % |
+| Top-3 accuracy | 92.6 % |
+| Macro F1 | 0.758 |
+
+Best class: Ancient Egyptian (F1 = 0.952). Worst: Edwardian (F1 = 0.526). Brutalism, despite being the smallest class (284 images), ranks 5th with F1 = 0.867. The hardest confusions are International style ↔ Bauhaus (27.1%) and Postmodern ↔ International style (17.0%), reflecting genuine visual overlap between modernist styles.
+
+Full per-class breakdown and error analysis: [`results/evaluation_summary.md`](results/evaluation_summary.md) · [model card](https://huggingface.co/axel-riben/clip-arch-classifier)
 
 ---
 
 ## Licence
 
-Code: MIT.
-Dataset: see [`dataset_card.md`](dataset_card.md) — original 25 classes are CC0; Brutalism images carry per-image Wikimedia Commons licences (CC0 / CC-BY / CC-BY-SA).
+Code: MIT. Dataset: original 25 classes CC0; Brutalism images carry per-image Wikimedia Commons licences (CC0 / CC-BY / CC-BY-SA) — see [`dataset_card.md`](dataset_card.md).
