@@ -13,3 +13,5 @@ models/*.pt
 models/*.pth
 !models/model_metadata.json
 !models/.gitkeep
+.gradio/
+figures/neighbors_*.png

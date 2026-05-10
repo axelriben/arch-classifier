@@ -2,29 +2,29 @@
   "model": "LinearSVC",
   "model_file": "models/linearsvc.joblib",
   "split": "test",
-  "n_samples": 1445,
-  "accuracy": 0.7612,
-  "macro_f1": 0.7568,
-  "weighted_f1": 0.7581,
-  "top3_accuracy": 0.9287,
-  "top5_accuracy": 0.9696,
+  "n_samples": 1489,
+  "accuracy": 0.7616,
+  "macro_f1": 0.7577,
+  "weighted_f1": 0.7582,
+  "top3_accuracy": 0.9261,
+  "top5_accuracy": 0.9664,
   "per_class": {
     "Achaemenid architecture": {
-      "precision": 0.9153,
-      "recall": 0.9818,
-      "f1": 0.9474,
+      "precision": 0.9138,
+      "recall": 0.9636,
+      "f1": 0.9381,
       "support": 55
     },
     "American Foursquare architecture": {
-      "precision": 0.6721,
+      "precision": 0.6949,
       "recall": 0.7736,
-      "f1": 0.7193,
+      "f1": 0.7321,
       "support": 53
     },
     "American craftsman style": {
-      "precision": 0.6981,
+      "precision": 0.6852,
       "recall": 0.7115,
-      "f1": 0.7048,
+      "f1": 0.6981,
       "support": 52
     },
     "Ancient Egyptian architecture": {
@@ -34,15 +34,15 @@
       "support": 53
     },
     "Art Deco architecture": {
-      "precision": 0.8219,
+      "precision": 0.8108,
       "recall": 0.7229,
-      "f1": 0.7692,
+      "f1": 0.7643,
       "support": 83
     },
     "Art Nouveau architecture": {
-      "precision": 0.8065,
-      "recall": 0.8333,
-      "f1": 0.8197,
+      "precision": 0.8043,
+      "recall": 0.8222,
+      "f1": 0.8132,
       "support": 90
     },
     "Baroque architecture": {
@@ -52,16 +52,22 @@
       "support": 66
     },
     "Bauhaus architecture": {
-      "precision": 0.6111,
+      "precision": 0.6226,
       "recall": 0.7333,
-      "f1": 0.6667,
+      "f1": 0.6735,
       "support": 45
     },
     "Beaux-Arts architecture": {
-      "precision": 0.6557,
+      "precision": 0.6452,
       "recall": 0.6557,
-      "f1": 0.6557,
+      "f1": 0.6504,
       "support": 61
+    },
+    "Brutalism architecture": {
+      "precision": 0.8478,
+      "recall": 0.8864,
+      "f1": 0.8667,
+      "support": 44
     },
     "Byzantine architecture": {
       "precision": 0.8684,
@@ -82,15 +88,15 @@
       "support": 68
     },
     "Deconstructivism": {
-      "precision": 0.8571,
-      "recall": 0.9545,
-      "f1": 0.9032,
+      "precision": 0.82,
+      "recall": 0.9318,
+      "f1": 0.8723,
       "support": 44
     },
     "Edwardian architecture": {
-      "precision": 0.5882,
+      "precision": 0.5714,
       "recall": 0.4878,
-      "f1": 0.5333,
+      "f1": 0.5263,
       "support": 41
     },
     "Georgian architecture": {
@@ -112,15 +118,15 @@
       "support": 76
     },
     "International style": {
-      "precision": 0.5818,
-      "recall": 0.5424,
-      "f1": 0.5614,
+      "precision": 0.625,
+      "recall": 0.5085,
+      "f1": 0.5607,
       "support": 59
     },
     "Novelty architecture": {
-      "precision": 0.8966,
+      "precision": 0.8814,
       "recall": 0.963,
-      "f1": 0.9286,
+      "f1": 0.9204,
       "support": 54
     },
     "Palladian architecture": {
@@ -130,9 +136,9 @@
       "support": 49
     },
     "Postmodern architecture": {
-      "precision": 0.7436,
-      "recall": 0.617,
-      "f1": 0.6744,
+      "precision": 0.7143,
+      "recall": 0.6383,
+      "f1": 0.6742,
       "support": 47
     },
     "Queen Anne architecture": {
@@ -142,21 +148,21 @@
       "support": 107
     },
     "Romanesque architecture": {
-      "precision": 0.8182,
-      "recall": 0.8182,
-      "f1": 0.8182,
+      "precision": 0.814,
+      "recall": 0.7955,
+      "f1": 0.8046,
       "support": 44
     },
     "Russian Revival architecture": {
-      "precision": 0.7797,
+      "precision": 0.7667,
       "recall": 0.9388,
-      "f1": 0.8519,
+      "f1": 0.844,
       "support": 49
     },
     "Tudor Revival architecture": {
-      "precision": 0.7647,
+      "precision": 0.7536,
       "recall": 0.8,
-      "f1": 0.782,
+      "f1": 0.7761,
       "support": 65
     }
   }

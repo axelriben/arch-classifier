@@ -15,13 +15,13 @@
         "class_weight": "balanced",
         "max_iter": 2000
       },
-      "val_accuracy": 0.7525,
-      "val_macro_f1": 0.7480
+      "val_accuracy": 0.7507,
+      "val_macro_f1": 0.7471
     },
     "mlp": {
       "file": "models/mlp_best.pt",
       "type": "torch.nn.Sequential",
-      "architecture": "512 → Linear → ReLU → Dropout(0.3) → 256 → Linear → 25",
+      "architecture": "512 → Linear → ReLU → Dropout(0.3) → 256 → Linear → 26",
       "hyperparameters": {
         "hidden_dim": 256,
         "dropout": 0.3,
@@ -34,8 +34,8 @@
         "loss": "CrossEntropyLoss",
         "class_weight": "inverse frequency"
       },
-      "val_accuracy": 0.7412,
-      "val_macro_f1": 0.7408
+      "val_accuracy": 0.7486,
+      "val_macro_f1": 0.7481
     },
     "logreg": {
       "file": "models/logreg.joblib",
@@ -44,8 +44,8 @@
         "max_iter": 1000,
         "class_weight": "balanced"
       },
-      "val_accuracy": 0.7277,
-      "val_macro_f1": 0.7285
+      "val_accuracy": 0.7260,
+      "val_macro_f1": 0.7269
     }
   },
   "best_model": "linearsvc",
@@ -56,12 +56,12 @@
     "source": "splits.csv",
     "ratio": "70/15/15",
     "stratified": true,
-    "leakage_remediation": "pending — see dataset_card.md"
+    "leakage_remediation": "done — nearest-neighbour analysis on CLIP embeddings identified building-level duplicates across splits in Ancient Egyptian and Novelty classes; splits regenerated with seed 42 after remediation"
   },
   "dataset": {
     "name": "Architectural Styles Dataset (curated)",
-    "num_classes": 25,
-    "version": "v1-sample-curated"
+    "num_classes": 26,
+    "version": "v2-brutalism-added"
   },
-  "notes": "Test-set evaluation pending."
+  "notes": "26-class retrain after adding Brutalism class (284 images from Wikimedia Commons). Test-set: acc=0.7616, macro-F1=0.7577."
 }

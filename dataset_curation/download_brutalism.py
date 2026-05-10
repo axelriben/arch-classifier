@@ -6,19 +6,21 @@ Usage:
 
 import argparse
 import json
+import random
 import re
 import threading
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import requests
 
-HEADERS    = {"User-Agent": "arch-classifier-research/1.0 (educational project)"}
+HEADERS     = {"User-Agent": "arch-classifier-research/1.0 (https://github.com/axelriben/arch-classifier; contact: axel.riben2@gmail.com)"}
 WORKERS     = 1
-SLEEP       = 5.0
-RETRY_WAIT  = 30.0
+SLEEP       = 1.0
+RETRY_WAIT  = 10.0   # fallback if Retry-After header is missing
 MAX_RETRIES = 6
 
 ALLOWED_MIME = {"image/jpeg", "image/png"}
@@ -54,6 +56,20 @@ def should_skip(entry):
     return None
 
 
+def parse_retry_after(header_value):
+    """Parse Retry-After header — either seconds or HTTP-date. Returns float seconds."""
+    try:
+        return float(header_value)
+    except (TypeError, ValueError):
+        pass
+    try:
+        then = parsedate_to_datetime(header_value)
+        delta = (then - __import__("datetime").datetime.now(__import__("datetime").timezone.utc)).total_seconds()
+        return max(delta, 0.0)
+    except Exception:
+        return None
+
+
 def download_one(entry, out_dir, results, lock):
     skip_reason = should_skip(entry)
     local_name  = safe_filename(entry.get("filename", "unknown"))
@@ -85,17 +101,32 @@ def download_one(entry, out_dir, results, lock):
     for attempt in range(MAX_RETRIES):
         try:
             r = requests.get(url, headers=HEADERS, timeout=30)
-            if r.status_code == 429:
-                wait = RETRY_WAIT * (2 ** attempt)
-                print(f"\n  [429] waiting {wait:.0f}s before retry {attempt + 1}/{MAX_RETRIES}")
+
+            if r.status_code == 403:
+                last_error = f"403 blocked: {url}"
+                record = {**base_record, "status": "blocked", "skip_reason": last_error}
+                with lock:
+                    results.append(record)
+                return
+
+            if r.status_code in (429, 503):
+                raw_ra = r.headers.get("Retry-After")
+                wait   = parse_retry_after(raw_ra)
+                if wait is None:
+                    wait = RETRY_WAIT * (2 ** attempt)
+                wait += random.uniform(0.5, 2.0)   # jitter
+                print(f"\n  [{r.status_code}] Retry-After={raw_ra!r} → waiting {wait:.1f}s "
+                      f"(attempt {attempt + 1}/{MAX_RETRIES})")
                 time.sleep(wait)
                 continue
+
             r.raise_for_status()
             local_path.write_bytes(r.content)
             record = {**base_record, "status": "ok", "skip_reason": ""}
             with lock:
                 results.append(record)
             return
+
         except requests.exceptions.HTTPError as e:
             last_error = str(e)[:200]
             break
@@ -159,6 +190,7 @@ def main():
     # Summary
     ok      = [r for r in results if r["status"] == "ok"]
     skipped = [r for r in results if r["status"] == "skipped"]
+    blocked = [r for r in results if r["status"] == "blocked"]
     failed  = [r for r in results if r["status"] == "failed"]
 
     skip_counts = defaultdict(int)
@@ -170,6 +202,7 @@ def main():
     print(f"  {len(skipped):>5}  skipped")
     for reason, n in sorted(skip_counts.items(), key=lambda x: -x[1]):
         print(f"           {n:>5}  {reason}")
+    print(f"  {len(blocked):>5}  blocked (403 — policy, not retried)")
     print(f"  {len(failed):>5}  failed")
     if failed:
         print(f"           sample error: {failed[0]['skip_reason']}")
